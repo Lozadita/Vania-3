@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Vania 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     CONFIGURACIÓN RÁPIDA  (los mensajes están más abajo, en el <script>)
+     ========================================================= */
+  :root{
+    --verde:#0f3b2c;
+    --verde-osc:#0a2a1f;
+    --rojo:#e3463d;
+    --rojo-osc:#b8312a;
+    --crema:#f4ede3;
+    --vino:#3a0b10;
+    --vino-tile:#561219;
+    --fondo:#22070a;
+    --oro:#e8c46a;
+    --oro-osc:#b98b2e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--crema);
+    background:var(--fondo);
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- PORTADA (puerta) ---------- */
+  #portada{
+    position:fixed;inset:0;z-index:50;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:28px;padding:24px;text-align:center;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.13) 1.2px, transparent 1.6px) 0 0/22px 22px,
+      radial-gradient(ellipse at center, #14513b 0%, var(--verde) 55%, var(--verde-osc) 100%);
+    transition:opacity 1s ease, visibility 1s;
+  }
+  #portada.fuera{opacity:0;visibility:hidden}
+  .kicker{
+    font-size:11px;letter-spacing:.28em;font-weight:800;color:var(--oro);text-transform:uppercase;
+  }
+  .portada-titulo{
+    font-family:'Playfair Display',serif;font-weight:600;
+    font-size:clamp(28px,6vw,44px);line-height:1.1;color:var(--crema);margin-top:8px;
+  }
+  .puerta-wrap{
+    position:relative;width:min(230px,58vw);aspect-ratio:3/4.2;
+    perspective:900px;cursor:pointer;
+    filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));
+  }
+  .marco{
+    position:absolute;inset:-10px;border-radius:999px 999px 14px 14px;
+    background:var(--crema);
+  }
+  .luz{
+    position:absolute;inset:0;border-radius:999px 999px 8px 8px;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 60%, #fff6d6 0%, #f3d27a 35%, #c9952f 75%, #8a5d16 100%);
+  }
+  .hoja{
+    position:absolute;top:0;bottom:0;width:50%;
+    background:linear-gradient(180deg,var(--rojo) 0%, var(--rojo-osc) 100%);
+    transition:transform 1.3s cubic-bezier(.6,.05,.3,1);
+    overflow:hidden;
+  }
+  .hoja::after{ /* panel interior */
+    content:"";position:absolute;left:16%;right:16%;top:58%;bottom:7%;
+    border:2px solid rgba(255,255,255,.22);border-radius:6px;
+  }
+  .hoja.izq{left:0;border-radius:999px 0 0 8px / 999px 0 0 8px;transform-origin:left center;border-right:1px solid rgba(0,0,0,.25)}
+  .hoja.der{right:0;border-radius:0 999px 8px 0 / 0 999px 8px 0;transform-origin:right center;border-left:1px solid rgba(0,0,0,.25)}
+  .hoja .perilla{position:absolute;top:56%;width:9px;height:9px;border-radius:50%;background:var(--oro);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .hoja.izq .perilla{right:9px}
+  .hoja.der .perilla{left:9px}
+  .abierta .hoja.izq{transform:rotateY(-108deg)}
+  .abierta .hoja.der{transform:rotateY(108deg)}
+  .corona{
+    position:absolute;left:50%;top:20%;transform:translateX(-50%);
+    width:44%;aspect-ratio:1;border-radius:50%;
+    border:9px solid #1f6b3e;
+    box-shadow:inset 0 0 0 2px #2c8a52, 0 0 0 2px #17512f;
+    transition:opacity .4s;
+  }
+  .corona i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 1px #9b1414}
+  .corona::after{ /* moño */
+    content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+    width:22px;height:14px;background:var(--rojo-osc);border-radius:4px;border:2px solid var(--crema);
+  }
+  .placa{
+    position:absolute;left:50%;top:47%;transform:translateX(-50%) rotate(-4deg);
+    background:var(--crema);color:var(--rojo-osc);
+    font-family:'Playfair Display',serif;font-style:italic;font-size:15px;
+    padding:4px 14px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.3);
+    transition:opacity .4s;
+  }
+  .abierta .corona,.abierta .placa{opacity:0}
+  .toca{font-size:12px;letter-spacing:.12em;color:rgba(244,237,227,.75);animation:latido 1.8s ease-in-out infinite}
+  @keyframes latido{0%,100%{opacity:.5}50%{opacity:1}}
+
+  /* ---------- CALENDARIO ---------- */
+  #calendario{
+    min-height:100vh;padding:56px 18px 90px;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.07) 1.1px, transparent 1.5px) 0 0/22px 22px,
+      radial-gradient(ellipse at top, #3d0c12 0%, var(--fondo) 60%);
+  }
+  header{max-width:640px;margin:0 auto 38px;text-align:center}
+  header h1{
+    font-weight:900;font-size:clamp(64px,15vw,120px);line-height:.95;letter-spacing:-.03em;
+    color:var(--crema);margin:10px 0 18px;
+  }
+  header p{font-size:clamp(15px,2.4vw,18px);line-height:1.55;color:rgba(244,237,227,.88)}
+  header .firma{font-family:'Playfair Display',serif;font-style:italic;color:var(--oro);margin-top:14px;font-size:clamp(17px,2.6vw,20px)}
+
+  .grid{
+    max-width:960px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(110px,13vw);
+    grid-auto-flow:dense;gap:12px;
+  }
+  @media (max-width:720px){
+    .grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(78px,21vw);gap:9px}
+  }
+  @media (min-width:1100px){ .grid{grid-auto-rows:140px} }
+
+  .tile{
+    position:relative;border:none;border-radius:12px;cursor:pointer;
+    font-family:inherit;text-align:left;overflow:hidden;
+    display:flex;align-items:flex-end;padding:12px 14px;
+    transition:transform .25s ease, box-shadow .25s ease, filter .25s;
+    box-shadow:0 6px 16px rgba(0,0,0,.28);
+    animation:entra .6s both;
+  }
+  .tile:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 12px 24px rgba(0,0,0,.4)}
+  .tile:active{transform:scale(.97)}
+  @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+  .tile .num{font-weight:900;font-size:clamp(28px,5vw,46px);line-height:1;letter-spacing:-.02em}
+  .w{grid-column:span 2}
+  .t{grid-row:span 2}
+  .b{grid-column:span 2;grid-row:span 2}
+
+  .c-rojo{background:var(--rojo);color:var(--crema)}
+  .c-crema{background:var(--crema);color:var(--rojo)}
+  .c-vino{background:var(--vino-tile);color:var(--crema)}
+
+  /* el 24 */
+  .oro{
+    background:linear-gradient(135deg,#f6dc8e 0%, var(--oro) 35%, var(--oro-osc) 70%, #e9c66c 100%);
+    color:#fff;
+  }
+  .oro::before,.oro::after{content:"";position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 8px rgba(255,255,255,.4)}
+  .oro::before{left:0;right:0;top:46%;height:12%}
+  .oro::after{top:0;bottom:0;left:44%;width:10%}
+  .oro .mono{position:absolute;left:49%;top:51%;transform:translate(-50%,-50%);font-size:clamp(40px,7vw,70px);z-index:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+  .oro .num{position:relative;z-index:2;font-size:clamp(54px,10vw,96px);text-shadow:0 2px 8px rgba(120,80,10,.4)}
+  .oro .etiqueta{
+    position:absolute;top:12px;left:12px;z-index:2;
+    background:rgba(255,255,255,.92);color:var(--oro-osc);
+    font-size:10px;font-weight:800;letter-spacing:.16em;padding:5px 9px;border-radius:999px;
+  }
+  .oro .brillo{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:250% 100%;animation:brillo 3.5s ease-in-out infinite;z-index:1}
+  @keyframes brillo{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+
+  /* estados */
+  .tile .estado{position:absolute;top:10px;right:11px;font-size:14px;opacity:.75}
+  .tile.hoy{outline:3px solid var(--oro);outline-offset:3px}
+  .tile.hoy .estado{opacity:1}
+  .tile.nuevo .estado::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--oro);box-shadow:0 0 0 0 rgba(232,196,106,.7);animation:pulso 1.6s infinite}
+  @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(232,196,106,.7)}100%{box-shadow:0 0 0 12px rgba(232,196,106,0)}}
+
+  /* aviso */
+  #aviso{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);
+    background:#120305;color:var(--crema);border:1px solid rgba(232,196,106,.35);
+    padding:12px 18px;border-radius:999px;font-size:14px;text-align:center;
+    opacity:0;pointer-events:none;transition:.35s;z-index:40;max-width:92vw;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  #aviso.ver{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- CARTA (modal) ---------- */
+  #modal{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(15,2,4,.72);backdrop-filter:blur(4px);
+    opacity:0;visibility:hidden;transition:.35s;
+  }
+  #modal.ver{opacity:1;visibility:visible}
+  .carta{
+    position:relative;width:min(520px,100%);max-height:88vh;overflow:auto;
+    background:var(--crema);color:#3a1114;border-radius:18px;
+    padding:38px 30px 30px;box-shadow:0 30px 70px rgba(0,0,0,.55);
+    transform:translateY(30px) scale(.94);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);
+  }
+  #modal.ver .carta{transform:none}
+  .carta .dia{font-size:11px;letter-spacing:.24em;font-weight:800;color:var(--rojo);text-transform:uppercase}
+  .carta h2{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(26px,5vw,34px);line-height:1.15;margin:8px 0 18px;color:var(--vino)}
+  .carta .texto{font-family:'Playfair Display',serif;font-size:clamp(17px,2.8vw,19px);line-height:1.65;white-space:pre-line}
+  .carta .de{margin-top:22px;font-family:'Playfair Display',serif;font-style:italic;color:var(--rojo);font-size:18px;text-align:right}
+  .cerrar{
+    position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;border:none;
+    background:rgba(58,11,16,.08);color:var(--vino);font-size:20px;cursor:pointer;
+  }
+  .carta.especial{
+    background:linear-gradient(160deg,#fff8e4 0%, #f7e2a6 55%, #eccb72 100%);
+    border:2px solid #fff3cc;
+  }
+  .carta.especial h2{color:#7a1a1a}
+  .carta.especial .dia{color:#9a6a12}
+
+  /* nieve / corazones */
+  #cielo{position:fixed;inset:0;pointer-events:none;z-index:1}
+  #calendario > :not(canvas){position:relative;z-index:2}
+  footer{text-align:center;margin-top:40px;font-size:12px;color:rgba(244,237,227,.45);letter-spacing:.08em}
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<section id="portada">
+  <div>
+    <div class="kicker">Diciembre ha llegado</div>
+    <div class="portada-titulo">Regina te<br>espera dentro</div>
+  </div>
+  <div class="puerta-wrap" id="puerta" role="button" aria-label="Abrir la puerta">
+    <div class="marco"></div>
+    <div class="luz"></div>
+    <div class="hoja izq"><span class="perilla"></span></div>
+    <div class="hoja der"><span class="perilla"></span></div>
+    <div class="corona" id="corona"></div>
+    <div class="placa">Vania</div>
+  </div>
+  <div class="toca">Toca para entrar</div>
+</section>
+
+<!-- CALENDARIO -->
+<main id="calendario">
+  <canvas id="cielo"></canvas>
+  <header>
+    <div class="kicker">Para</div>
+    <h1>Vania</h1>
+    <p>Este diciembre, cada mañana a las 8 se abre una puertita nueva: 24 días en los que te recuerdo lo mucho que te quiero.</p>
+    <div class="firma">Con todo mi amor, Regina</div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <footer>Hecho con mucho amor ♥</footer>
+</main>
+
+<div id="aviso"></div>
+
+<div id="modal" aria-hidden="true">
+  <article class="carta" id="carta">
+    <button class="cerrar" id="cerrar" aria-label="Cerrar">×</button>
+    <div class="dia" id="cartaDia"></div>
+    <h2 id="cartaTitulo"></h2>
+    <div class="texto" id="cartaTexto"></div>
+    <div class="de">— Regina</div>
+  </article>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN
+   ========================================================= */
+const ANIO = 2026;          // año del calendario
+const HORA_APERTURA = 8;    // 8:00 am
+const UTC_OFFSET = -6;      // hora del centro de México (sin horario de verano)
+
+/* Mensajes: puedes cambiarlos libremente.  t = título, m = mensaje */
+const MENSAJES = {
+  1:{t:"Empieza la cuenta regresiva",m:"Buenos días, mi amor. Hoy empieza diciembre y quise que cada mañana de este mes empezara con algo mío para ti.\n\nDetrás de cada puertita hay un pedacito de lo que siento. Ábrelas despacito, una por día. Te quiero muchísimo."},
+  2:{t:"Mi persona favorita",m:"Tengo muchas cosas favoritas: ciertas canciones, ciertas comidas, ciertos lugares.\n\nPero tú les ganas a todas. Eres, sin competencia, mi persona favorita del mundo."},
+  3:{t:"Tu sonrisa",m:"Hoy solo quiero recordarte algo: tu sonrisa me arregla el día entero.\n\nAsí que si hoy está pesado, sonríe aunque sea un poquito. Yo sé lo que provoca."},
+  4:{t:"Gracias",m:"Gracias por escucharme cuando hablo de mil cosas a la vez, por tenerme paciencia y por quedarte incluso en mis días difíciles.\n\nNo siempre lo digo, pero lo noto todo. Gracias, de corazón."},
+  5:{t:"Lo que me encanta de ti",m:"Me encanta cómo te emocionas con las cosas que te gustan, cómo cuidas a la gente que quieres y cómo me miras cuando crees que no me doy cuenta.\n\n(Sí me doy cuenta.)"},
+  6:{t:"Domingo de nosotras",m:"Los domingos fueron hechos para estar juntas sin prisa.\n\nHoy te mando un abrazo largo, de esos que no se sueltan rápido. Recíbelo donde estés."},
+  7:{t:"Mi lugar seguro",m:"Hay gente que busca paz en la playa, en la montaña o en la música.\n\nYo la encontré en ti. Contigo todo se siente más tranquilo, más fácil, más bonito."},
+  8:{t:"Eres increíble",m:"Por si nadie te lo ha dicho hoy: eres increíble.\n\nInteligente, bonita, divertida, fuerte. Y tengo la suerte de que me hayas elegido. Que tengas un día precioso."},
+  9:{t:"Cosas pequeñas",m:"Lo que más me enamora de nosotras no son los grandes momentos, sino los chiquitos: un mensaje a media tarde, un chiste que solo entendemos tú y yo, tu mano buscando la mía.\n\nGracias por todas esas cosas pequeñas que son enormes."},
+  10:{t:"Si pudiera",m:"Si pudiera, te daría un día entero sin preocupaciones, tu comida favorita, una cobija calientita y una película que te haga reír.\n\nComo no puedo meter todo eso aquí, te dejo un “te amo” gigante. Vale por todo lo demás."},
+  11:{t:"Te elijo",m:"Te elijo hoy, mañana y todos los días que vengan.\n\nEn los días bonitos y en los no tan bonitos. Siempre tú."},
+  12:{t:"Doce razones",m:"Doce de diciembre, doce razones (de muchísimas):\n\nTu risa. Tus ojos. Tu forma de abrazar. Tu paciencia. Tu ternura. Tus ocurrencias. Cómo dices mi nombre. Tu fuerza. Tu corazón. Tus mensajes de buenos días. Lo bien que me haces sentir. Que eres tú."},
+  13:{t:"Medio camino",m:"Ya vamos a la mitad del calendario y yo sigo igual de enamorada que el primer día (o más).\n\nGracias por hacer de este diciembre algo tan especial."},
+  14:{t:"Nuestra canción",m:"Hoy pon nuestra canción, o cualquiera que te recuerde a mí, y piensa que en algún lugar yo estoy pensando en ti.\n\nPorque probablemente sí lo estoy."},
+  15:{t:"Orgullosa de ti",m:"Estoy muy orgullosa de ti. De todo lo que has logrado, de lo que estás construyendo y de la persona que eres.\n\nNunca dudes de lo mucho que vales."},
+  16:{t:"Posada de amor",m:"Hoy empiezan las posadas y yo solo quiero pedirte posada en tu corazón… aunque creo que ya vivo ahí.\n\nPrometo pagar la renta en abrazos y besos."},
+  17:{t:"Planes contigo",m:"Me emociona pensar en todo lo que nos falta por vivir: lugares por conocer, fotos por tomar, risas por compartir.\n\nNo sé exactamente qué traiga el futuro, pero sé que lo quiero contigo."},
+  18:{t:"Un abrazo por escrito",m:"Este mensaje es un abrazo.\n\nCierra los ojos tres segundos e imagina que estoy ahí apretándote fuerte. Ya. Ese fue de mi parte."},
+  19:{t:"Lo que me enseñas",m:"Contigo he aprendido a querer más bonito, a tener más paciencia y a disfrutar lo simple.\n\nMe haces ser una mejor versión de mí. Gracias por eso."},
+  20:{t:"Cuatro días",m:"Ya casi llega Navidad y yo ya tengo mi regalo favorito: tú.\n\nTodo lo demás es extra."},
+  21:{t:"La noche más larga",m:"Hoy es la noche más larga del año. Ojalá pudiera pasarla platicando contigo hasta tarde, como siempre que perdemos la noción del tiempo.\n\nA tu lado, hasta la noche más larga se me hace corta."},
+  22:{t:"Si me preguntaran",m:"Si me preguntaran qué es lo mejor que me ha pasado este año, no tendría que pensarlo ni un segundo.\n\nLa respuesta siempre eres tú."},
+  23:{t:"Mañana es el gran día",m:"Mañana se abre la última puertita, la más especial.\n\nHoy solo quiero que sepas que cada uno de estos mensajes lo escribí pensando en ti y sonriendo como tonta. Nos vemos mañana a las 8. Te amo."},
+  24:{t:"Feliz Nochebuena, mi amor",m:"Llegamos al 24, mi vida.\n\nDurante todo este mes intenté decirte, poquito a poquito, lo que siento por ti. Pero la verdad es que no hay calendario lo suficientemente grande para que quepa todo.\n\nGracias por llegar a mi vida y llenarla de colores. Gracias por tu risa, por tu paciencia, por tu forma tan bonita de quererme y por hacer que hasta los días más normales se sientan especiales. Contigo aprendí que el amor no tiene que ser complicado: a veces es un abrazo a tiempo, un “¿ya comiste?” o quedarnos en silencio sin que se sienta raro.\n\nNo sé qué me tenga preparado el próximo año, pero sí sé lo que quiero: seguir eligiéndote, seguir creciendo a tu lado y seguir coleccionando momentos contigo.\n\nEres mi lugar favorito, mi persona favorita y mi mejor regalo de Navidad, este y todos los que vengan.\n\nTe amo con todo mi corazón, Vania.\nFeliz Navidad. 🎄❤️"}
+};
+
+/* Tamaño y color de cada cuadro (n = normal, w = ancho, t = alto, b = grande) */
+const CUADROS = {
+  1:["w","rojo"], 2:["n","rojo"], 3:["t","rojo"], 4:["n","crema"], 5:["w","crema"], 6:["t","crema"],
+  7:["n","crema"], 8:["n","vino"], 9:["w","rojo"], 10:["n","rojo"], 11:["w","rojo"], 12:["w","vino"],
+  13:["n","vino"], 14:["n","vino"], 15:["n","vino"], 16:["n","crema"], 17:["t","crema"], 18:["n","crema"],
+  19:["w","rojo"], 20:["n","vino"], 21:["n","vino"], 22:["n","crema"], 23:["n","rojo"], 24:["b","oro"]
+};
+/* Orden pensado para que el mosaico quede completo, sin huecos */
+const ORDEN_PC    = [7,15,1,22,10,24,4,17,9,20,13,18,2,23,5,11,14,3,16,12,6,21,19,8];
+const ORDEN_MOVIL = [1,7,15,24,22,10,4,20,9,13,18,17,2,23,3,5,11,8,14,12,6,16,19,21];
+const esMovil = matchMedia("(max-width:720px)");
+
+/* =========================================================
+   LÓGICA
+   ========================================================= */
+const params = new URLSearchParams(location.search);
+const MODO_PRUEBA = params.has("prueba");   // abre todo con ?prueba (solo para ti)
+
+function horaApertura(dia){
+  return Date.UTC(ANIO, 11, dia, HORA_APERTURA - UTC_OFFSET, 0, 0);
+}
+function abierto(dia){ return MODO_PRUEBA || Date.now() >= horaApertura(dia); }
+
+const LEIDOS_KEY = "vania-adviento-leidos";
+function leidos(){ try{ return JSON.parse(localStorage.getItem(LEIDOS_KEY)) || []; }catch(e){ return []; } }
+function marcarLeido(d){ try{ const l=leidos(); if(!l.includes(d)){l.push(d);localStorage.setItem(LEIDOS_KEY,JSON.stringify(l));} }catch(e){} }
+
+function diaDeHoy(){ // último día abierto
+  let h=0; for(let d=1; d<=24; d++) if(abierto(d)) h=d; return h;
+}
+
+function pintar(){
+  const grid=document.getElementById("grid");
+  grid.innerHTML="";
+  const l=leidos(), hoy=diaDeHoy();
+  const orden = esMovil.matches ? ORDEN_MOVIL : ORDEN_PC;
+  orden.forEach((d,i)=>{
+    const [tam,color]=CUADROS[d];
+    const b=document.createElement("button");
+    b.className=`tile ${tam} ${color==="oro"?"oro":"c-"+color}`;
+    b.style.animationDelay=(i*35)+"ms";
+    b.setAttribute("aria-label",`Día ${d}`);
+    const ab=abierto(d);
+    if(ab && d===hoy) b.classList.add("hoy");
+    if(ab && !l.includes(d)) b.classList.add("nuevo");
+    let estado = !ab ? "🔒" : (l.includes(d) ? "♥" : "");
+    if(color==="oro"){
+      b.innerHTML=`<span class="etiqueta">EL GRAN DÍA</span><span class="brillo"></span><span class="mono">🎀</span><span class="num">${d}</span><span class="estado" style="z-index:3">${estado}</span>`;
+    }else{
+      b.innerHTML=`<span class="num">${d}</span><span class="estado">${estado}</span>`;
+    }
+    b.onclick=()=>abrir(d);
+    grid.appendChild(b);
+  });
+}
+
+let avisoTimer;
+function aviso(txt){
+  const a=document.getElementById("aviso");
+  a.textContent=txt; a.classList.add("ver");
+  clearTimeout(avisoTimer); avisoTimer=setTimeout(()=>a.classList.remove("ver"),3200);
+}
+function falta(ms){
+  const min=Math.ceil(ms/60000), h=Math.floor(min/60), m=min%60;
+  if(h>=24){ const dd=Math.floor(h/24), hh=h%24; return `${dd} día${dd>1?"s":""}${hh?` y ${hh} h`:""}`; }
+  if(h>0) return `${h} h ${m} min`;
+  return `${m} min`;
+}
+
+function abrir(d){
+  if(!abierto(d)){
+    const ms=horaApertura(d)-Date.now();
+    aviso(`Esta puerta se abre el ${d} de diciembre a las 8 am · faltan ${falta(ms)} ✨`);
+    return;
+  }
+  const msg=MENSAJES[d];
+  document.getElementById("cartaDia").textContent = d===24 ? "24 de diciembre · El gran día" : `Día ${d} · ${d} de diciembre`;
+  document.getElementById("cartaTitulo").textContent=msg.t;
+  document.getElementById("cartaTexto").textContent=msg.m;
+  document.getElementById("carta").classList.toggle("especial", d===24);
+  const modal=document.getElementById("modal");
+  modal.classList.add("ver"); modal.setAttribute("aria-hidden","false");
+  document.getElementById("carta").scrollTop=0;
+  marcarLeido(d);
+  cieloModo(d===24 ? "corazones" : "nieve");
+  if(d===24) lluviaCorazones();
+  pintar();
+}
+function cerrar(){
+  const modal=document.getElementById("modal");
+  modal.classList.remove("ver"); modal.setAttribute("aria-hidden","true");
+  cieloModo("nieve");
+}
+document.getElementById("cerrar").onclick=cerrar;
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") cerrar(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrar(); });
+
+/* Puerta */
+(function(){
+  const c=document.getElementById("corona");
+  for(let i=0;i<10;i++){ // bolitas de la corona
+    const a=i/10*Math.PI*2, s=document.createElement("i");
+    s.style.left=`calc(50% + ${Math.cos(a)*50}% - 3.5px)`;
+    s.style.top =`calc(50% + ${Math.sin(a)*50}% - 3.5px)`;
+    c.appendChild(s);
+  }
+  const portada=document.getElementById("portada"), puerta=document.getElementById("puerta");
+  let abiertaYa=false;
+  function entrar(){
+    if(abiertaYa) return; abiertaYa=true;
+    puerta.classList.add("abierta");
+    setTimeout(()=>portada.classList.add("fuera"),1250);
+  }
+  portada.addEventListener("click",entrar);
+})();
+
+/* Nieve y corazones en el fondo */
+const cv=document.getElementById("cielo"), ctx=cv.getContext("2d");
+let parts=[], modo="nieve";
+function size(){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+addEventListener("resize",size); size();
+function nueva(top){
+  return {x:Math.random()*innerWidth, y: top? -20 : Math.random()*innerHeight,
+          r:Math.random()*2.2+0.8, v:Math.random()*0.5+0.25, o:Math.random()*0.5+0.3, w:Math.random()*Math.PI*2, h:false};
+}
+for(let i=0;i<70;i++) parts.push(nueva(false));
+function cieloModo(m){ modo=m; }
+function lluviaCorazones(){
+  for(let i=0;i<60;i++){
+    const p=nueva(true); p.h=true; p.c=colores[i%colores.length]; p.r=Math.random()*10+10; p.v=Math.random()*1.2+0.8; p.y=-Math.random()*innerHeight*0.6; p.o=0.9;
+    parts.push(p);
+  }
+}
+const colores=["#e3463d","#ff7a8a","#e8c46a","#f4ede3"];
+function loop(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(p=>{
+    p.y+=p.v; p.w+=0.01; p.x+=Math.sin(p.w)*0.3;
+    if(p.h){
+      ctx.globalAlpha=p.o; ctx.fillStyle=p.c; ctx.font=`${p.r}px serif`;
+      ctx.fillText("❤",p.x,p.y);
+    }else{
+      ctx.globalAlpha=p.o; ctx.fillStyle="#fff";
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    }
+  });
+  parts=parts.filter(p=>!(p.h && p.y>innerHeight+30));
+  parts.forEach((p,i)=>{ if(!p.h && p.y>innerHeight+10){ parts[i]=nueva(true); } });
+  ctx.globalAlpha=1;
+  requestAnimationFrame(loop);
+}
+loop();
+
+esMovil.addEventListener("change",pintar);
+pintar();
+// Si deja la página abierta, se actualiza sola cuando se abre una puerta nueva
+setInterval(pintar, 60*1000);
+</script>
+</body>
+</html>
